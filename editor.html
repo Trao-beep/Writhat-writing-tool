@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Writing Editor</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- MathJax for LaTeX rendering -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- PDF.js for PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+</head>
+<body class="editor-page">
+    <h1>Research Writing Editor</h1>
+    
+    <!-- PROFESSIONAL FORMATTING TOOLBAR -->
+    <div class="formatting-toolbar">
+        <!-- Text Formatting -->
+        <div class="toolbar-group">
+            <button onclick="formatText('bold')"><b>B</b> Bold</button>
+            <button onclick="formatText('italic')"><i>I</i> Italic</button>
+            <button onclick="formatText('underline')"><u>U</u> Underline</button>
+            <button onclick="formatText('highlight')">Highlight</button>
+        </div>
+
+        <!-- Font Size -->
+        <div class="toolbar-group">
+            <div class="dropdown">
+                <button class="dropbtn">Size</button>
+                <div class="dropdown-content">
+                    <a onclick="changeFontSize('10px')">Tiny (10px)</a>
+                    <a onclick="changeFontSize('12px')">Small (12px)</a>
+                    <a onclick="changeFontSize('14px')">Normal (14px)</a>
+                    <a onclick="changeFontSize('16px')">Medium (16px)</a>
+                    <a onclick="changeFontSize('18px')">Large (18px)</a>
+                    <a onclick="changeFontSize('20px')">X-Large (20px)</a>
+                    <a onclick="changeFontSize('24px')">XX-Large (24px)</a>
+                    <a onclick="changeFontSize('28px')">Huge (28px)</a>
+                    <a onclick="changeFontSize('32px')">Extra Huge (32px)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lists -->
+        <div class="toolbar-group">
+            <button onclick="formatText('bulletList')">Bullet List</button>
+            <button onclick="formatText('numberList')">Number List</button>
+        </div>
+
+        <!-- Quotes & Citations -->
+        <div class="toolbar-group">
+            <button onclick="formatText('quote')">Block Quote</button>
+            <button onclick="formatText('citation')">Citation</button>
+        </div>
+
+        <!-- Math Tools -->
+        <div class="toolbar-group">
+            <button onclick="insertEquationBox('display')">Display Equation</button>
+            <button onclick="insertEquationBox('inline')">Inline Equation</button>
+        </div>
+
+        <!-- Research Sections -->
+        <div class="toolbar-group">
+            <div class="dropdown">
+                <button class="dropbtn">Sections</button>
+                <div class="dropdown-content">
+                    <a onclick="insertResearchElement('abstract')">Abstract</a>
+                    <a onclick="insertResearchElement('introduction')">Introduction</a>
+                    <a onclick="insertResearchElement('methodology')">Methodology</a>
+                    <a onclick="insertResearchElement('results')">Results</a>
+                    <a onclick="insertResearchElement('conclusion')">Conclusion</a>
+                    <a onclick="insertResearchElement('reference')">References</a>
+                    <a onclick="insertResearchElement('figure')">Figure</a>
+                    <a onclick="insertResearchElement('table')">Table</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Font Family -->
+        <div class="toolbar-group">
+            <div class="dropdown">
+                <button class="dropbtn">Font</button>
+                <div class="dropdown-content">
+                    <a onclick="changeFont('Times New Roman')">Times New Roman</a>
+                    <a onclick="changeFont('Arial')">Arial</a>
+                    <a onclick="changeFont('Georgia')">Georgia</a>
+                    <a onclick="changeFont('Cambria')">Cambria</a>
+                    <a onclick="changeFont('Calibri')">Calibri</a>
+                    <a onclick="changeFont('Helvetica')">Helvetica</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant Button -->
+        <div class="toolbar-group">
+            <button onclick="initAI()" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: bold;">
+                AI Assistant
+            </button>
+        </div>
+    </div>
+
+    <!-- Equation Box Editor -->
+    <div id="equationBox" class="equation-box" style="display: none;">
+        <h3>Equation Editor 
+            <span id="equationTypeLabel" style="font-size: 0.9em; color: #666;"></span>
+            <button onclick="closeEquationBox()" style="float: right; background: #e74c3c; color: white; border: none; padding: 5px 10px; border-radius: 3px;">×</button>
+        </h3>
+        
+        <div class="equation-toolbar">
+            <!-- Basic Math -->
+            <div class="symbol-group">
+                <strong>Basic:</strong>
+                <button onclick="addToEquation('frac')">Fraction</button>
+                <button onclick="addToEquation('sqrt')">Root</button>
+                <button onclick="addToEquation('^')">Superscript</button>
+                <button onclick="addToEquation('_')">Subscript</button>
+            </div>
+            
+            <!-- Greek Letters -->
+            <div class="symbol-group">
+                <strong>Greek:</strong>
+                <button onclick="addToEquation('alpha')">alpha</button>
+                <button onclick="addToEquation('beta')">beta</button>
+                <button onclick="addToEquation('gamma')">gamma</button>
+                <button onclick="addToEquation('delta')">delta</button>
+                <button onclick="addToEquation('pi')">pi</button>
+                <button onclick="addToEquation('theta')">theta</button>
+            </div>
+            
+            <!-- Calculus -->
+            <div class="symbol-group">
+                <strong>Calculus:</strong>
+                <button onclick="addToEquation('int')">Integral</button>
+                <button onclick="addToEquation('sum')">Sum</button>
+                <button onclick="addToEquation('prod')">Product</button>
+                <button onclick="addToEquation('partial')">Partial</button>
+                <button onclick="addToEquation('nabla')">Nabla</button>
+            </div>
+            
+            <!-- Relations -->
+            <div class="symbol-group">
+                <strong>Relations:</strong>
+                <button onclick="addToEquation('leq')">leq</button>
+                <button onclick="addToEquation('geq')">geq</button>
+                <button onclick="addToEquation('neq')">neq</button>
+                <button onclick="addToEquation('approx')">approx</button>
+                <button onclick="addToEquation('equiv')">equiv</button>
+            </div>
+            
+            <!-- Arrows -->
+            <div class="symbol-group">
+                <strong>Arrows:</strong>
+                <button onclick="addToEquation('rightarrow')">right</button>
+                <button onclick="addToEquation('leftarrow')">left</button>
+                <button onclick="addToEquation('Rightarrow')">Right</button>
+                <button onclick="addToEquation('Leftarrow')">Left</button>
+            </div>
+            
+            <!-- Operators -->
+            <div class="symbol-group">
+                <strong>Operators:</strong>
+                <button onclick="addToEquation('pm')">pm</button>
+                <button onclick="addToEquation('times')">times</button>
+                <button onclick="addToEquation('div')">div</button>
+                <button onclick="addToEquation('cdot')">cdot</button>
+                <button onclick="addToEquation('infty')">infty</button>
+            </div>
+        </div>
+        
+        <textarea id="equationInput" placeholder="Type LaTeX here or use buttons above..."></textarea>
+        
+        <div class="equation-preview">
+            <strong>Live Preview:</strong>
+            <div id="equationPreview">\( \text{Your equation will appear here} \)</div>
+        </div>
+        
+        <div class="equation-actions">
+            <button onclick="insertEquation()">Insert Equation</button>
+            <button onclick="closeEquationBox()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Citation Search Popup -->
+    <div id="citationSearchPopup" class="citation-popup" style="display: none;">
+        <div class="citation-search-header">
+            <h4>🔍 Search for Papers</h4>
+            <button onclick="closeCitationSearch()" class="close-btn">×</button>
+        </div>
+        <div class="citation-search-body">
+            <input type="text" id="citationSearchInput" placeholder="Search by title, author, or DOI..." />
+            <div class="search-type-tabs">
+                <button class="tab-btn active" onclick="setCitationSearchType('query')">Search</button>
+                <button class="tab-btn" onclick="setCitationSearchType('doi')">DOI</button>
+            </div>
+            <div id="citationResults" class="citation-results">
+                <p class="placeholder">Type to search for papers...</p>
+            </div>
+        </div>
+        <div class="citation-footer">
+            <span class="citation-style-selector">
+                Style: 
+                <select id="citationStyleSelect" onchange="changeCitationStyle(this.value)">
+                    <option value="APA">APA</option>
+                    <option value="MLA">MLA</option>
+                    <option value="Chicago">Chicago</option>
+                    <option value="IEEE">IEEE</option>
+                </select>
+            </span>
+        </div>
+    </div>
+
+    <!-- AI Writing Assistant Panel -->
+    <div id="aiAssistantPanel" class="ai-panel" style="display: none;">
+        <div class="ai-panel-header">
+            <h3>AI Writing Assistant</h3>
+            <button onclick="closeAIPanel()" class="close-btn">×</button>
+        </div>
+        <div class="ai-panel-content">
+            <div id="aiSuggestions" class="suggestions-list">
+                <p class="placeholder">Click "Analyze Writing" to get AI suggestions</p>
+            </div>
+        </div>
+        <div class="ai-panel-footer">
+            <button onclick="analyzeWriting()" id="analyzeBtn" class="ai-btn">Analyze Writing</button>
+            <span id="costEstimate" class="cost-estimate"></span>
+        </div>
+    </div>
+
+
+    <!-- Stats Display -->
+    <div id="stats">
+        Words: <span id="wordCount">0</span> | 
+        Characters: <span id="charCount">0</span> | 
+        Reading: <span id="readingTime">0</span> min
+    </div>
+
+    <!-- Document Title -->
+    <input id="documentTitle" placeholder="Research Paper Title">
+    
+    <!-- Main Writing Area with Sidebar -->
+    <div class="editor-layout">
+        <div class="writing-container">
+            <div id="documentContent" contenteditable="true" class="editor-area" 
+                 placeholder="Start writing your research paper here... Type @ to cite a paper!">
+            </div>
+        </div>
+
+        <!-- PDF Summarizer Sidebar -->
+        <div id="pdfSidebar" class="pdf-sidebar">
+            <div class="sidebar-header">
+                <h3>📄 Quick Summarize</h3>
+                <button onclick="toggleSidebar()" class="toggle-sidebar-btn">›</button>
+            </div>
+            
+            <div class="sidebar-content">
+                <div id="summaryContainer" class="summary-container">
+                    <!-- Upload area -->
+                    <div id="uploadArea" class="upload-area">
+                        <div class="upload-icon">📁</div>
+                        <p class="upload-text">Drag & drop PDF here</p>
+                        <p class="upload-subtext">or</p>
+                        <button onclick="document.getElementById('pdfFileInput').click()" class="upload-btn">
+                            Choose File
+                        </button>
+                        <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;" onchange="handlePDFUpload(event)">
+                        <p class="upload-hint">Get instant AI summary</p>
+                    </div>
+                    
+                    <!-- Summary display -->
+                    <div id="summaryDisplay" class="summary-display" style="display: none;">
+                        <div id="summaryContent"></div>
+                        <div class="summary-actions">
+                            <button onclick="insertSummaryCitation()" class="action-btn primary-btn">
+                                📎 Insert Citation
+                            </button>
+                            <button onclick="exportSummary()" class="action-btn secondary-btn">
+                                💾 Export
+                            </button>
+                            <button onclick="clearSummary()" class="action-btn danger-btn">
+                                🗑️ Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Processing indicator -->
+                    <div id="processingIndicator" class="processing-indicator" style="display: none;">
+                        <div class="spinner-large"></div>
+                        <p>Analyzing PDF...</p>
+                        <p class="processing-subtext">This may take 10-30 seconds</p>
+                    </div>
+                </div>
+                
+                <!-- Summary history -->
+                <div id="summaryHistory" class="summary-history">
+                    <h4>Recent Summaries</h4>
+                    <div id="historyList" class="history-list">
+                        <p class="history-empty">No summaries yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bibliography Section -->
+    <div class="bibliography-section" id="bibliographySection" style="display: none;">
+        <h2>References</h2>
+        <div id="bibliographyContent" class="bibliography-content">
+            <p><em>No references yet. Start citing with @</em></p>
+        </div>
+        <div class="bibliography-actions">
+            <button onclick="exportBibliography()">Export as BibTeX</button>
+            <button onclick="clearBibliography()">Clear All</button>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button id="saveButton">Save Document</button>
+        <div class="toolbar-group">
+            <div class="dropdown">
+                <button class="dropbtn">Export</button>
+                <div class="dropdown-content">
+                    <a onclick="exportAsPlainText()">Plain Text (.txt)</a>
+                    <a onclick="exportAsHTML()">HTML (.html)</a>
+                    <a onclick="exportToPDF()">PDF (Print)</a>
+                    <a onclick="exportAsLaTeX()">LaTeX (.tex)</a>
+                </div>
+            </div>
+        </div>
+        <button onclick="window.location.href='directory.html'">Directory</button>
+    </div>
+
+    <script type="module" src="js/editor.js"></script>
+</body>
+</html>

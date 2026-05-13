@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================
+    // SUMPHYSFCODE APP - Collections
+    // ========================================
+    
+    // OLD STRUCTURE - Documents Collection
+    // Allow users to read/write their own documents (for migration)
+    match /documents/{docId} {
+      allow read: if request.auth != null && 
+                     resource.data.userId == request.auth.uid;
+      allow write: if request.auth != null && 
+                      resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && 
+                       request.resource.data.userId == request.auth.uid;
+      allow delete: if request.auth != null && 
+                       resource.data.userId == request.auth.uid;
+    }
+    
+    // NEW STRUCTURE - User Subcollections for Sumphysfcode
+    match /users/{userId} {
+      // Allow users to read their own user document
+      allow read: if request.auth != null && request.auth.uid == userId;
+      
+      // Sumphys Documents subcollection
+      match /sumphys-docs/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Sumphys Summaries subcollection
+      match /sumphys-summaries/{summaryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // Sumphys Questions subcollection
+      match /sumphys-questions/{questionId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      
+      // ========================================
+      // WRITHATMVP APP - Collections
+      // ========================================
+      
+      // Writhat Documents subcollection
+      match /writhat-docs/{docId} {
+        allow read, write, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // ========================================
+    // LEGACY COLLECTIONS (if any other app uses these)
+    // ========================================
+    match /lit_summarizer_documents/{documentId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    match /lit_summarizer_summaries/{summaryId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    match /lit_summarizer_questions/{questionId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
